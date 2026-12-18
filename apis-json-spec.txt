@@ -2,8 +2,8 @@ Draft for Comment
 Name: API Discovery Format
 Informal Name: APIs.json or APIs.yaml
 Authors: Kin Lane, Steve Willmott
-Date: 11/07/2026
-Location: http://apisjson.org/format/apisjson_v0.25.txt
+Date: 12/18/2026
+Location: http://apisjson.org/format/apisjson_v0.26.txt
 
 A Simple Format for Publishing API Meta Data on the Web.
 
@@ -20,7 +20,6 @@ Table of Contents
    3.2   File Format Description
    3.3   Formal Syntax
    3.3.1 JSON
-   3.3.2 Other Formats
    3.4   Expiration
    3.5   Media Type
    3.6   JSON Schema
@@ -195,7 +194,20 @@ Table of Contents
     * kind [Optional]: The kind of entity the collection describes (company, government, opensource, standard, contract, topic, etc.).
     * position [Optional]: The position held by the maintainer of an APIs.json.
     * access [Optional]: The access available for the APIs.json being defined.
-    * specificationVersion [Mandatory]: version of the APIs.json specification in use.
+    * accessModel [Optional]: how a consumer gets access to the APIs, as an object:
+        - pricing [Optional]: free, freemium, paid, enterprise or unknown.
+        - onboarding [Optional]: open, self-serve, approval, sales or unknown.
+        - trial [Optional]: true when a free trial is offered.
+        - public [Optional]: true when the APIs can be called without credentials.
+        - label [Optional]: a short human-readable summary.
+    * deliveryModel [Optional]: how the APIs are delivered, as an object:
+        - model [Optional]: saas, self-hosted, open-core, library or unknown.
+        - open_source [Optional]: true when the implementation is open source.
+        - commercial [Optional]: true when a commercial offering exists.
+        - label [Optional]: a short human-readable summary.
+      The listed values are recommended, not exhaustive. Both objects may carry extensions (section 3.9).
+    * specificationVersion [Mandatory]: version of the APIs.json specification in use, such as "0.26".
+      Every published version is 0.x; a value such as "1.0" does not name a version of this specification.
 
     * apis (collection) [Optional]: list of APIs identified in the file, each containing:
 
@@ -291,7 +303,7 @@ Table of Contents
       - url [Optional]: The URL for the property.
 
     * include (collection) [Optional]
-      - name [Mandatory]: name of the APIs.json file referenced.
+      - name [Optional]: name of the APIs.json file referenced. The url identifies the file; the name only labels it.
       - url [Mandatory]: Web URL of the file.
 
     * networks (collection) [Optional]: an optional list of related API nodes to search in a network.
@@ -325,13 +337,9 @@ Table of Contents
 
     The labelled values are all taken from the vCard specification.
 
-3.3.2.	Other Formats
-
-   No Other Formats are currently planned
-
 3.4.	Expiration
 
-   Robots may cache /apis.* files, but if they do they must
+   Robots MAY cache /apis.* files, but if they do they MUST
    periodically verify the cached copy is fresh before using its
    contents.
 
@@ -387,7 +395,7 @@ Table of Contents
 
 3.8. Link Relation
 
-  In order for a Web site to reference its API description, it is recommended that it includes a header or
+  In order for a Web site to reference its API description, it is RECOMMENDED that it includes a header or
   in-line reference to the APIs.json resource using one of the api link relation, e.g.:
 
    * <link rel="api" type="application/text/plain" href="https://example.com/apis.txt" />
@@ -435,7 +443,7 @@ Table of Contents
       "created": "2026-05-01",
       "modified": "2026-05-01",
       "url": "http://example.com/apis.json",
-      "specificationVersion": "0.25",
+      "specificationVersion": "0.26",
       "apis": [
          {
             "aid": "apis.json:example-api",
@@ -834,7 +842,7 @@ Table of Contents
       created: '2026-05-01'
       modified: '2026-05-01'
       url: http://example.com/apis.json
-      specificationVersion: '0.25'
+      specificationVersion: '0.26'
       apis:
         - aid: apis.json:example-api
           name: Example API
@@ -1055,6 +1063,11 @@ Table of Contents
 
    All such visible endpoints should be secured in an appropriate manner.
 
+   Contact details published in maintainers and contact (email addresses, phone numbers,
+   social handles) are machine-readable by design, and so can be collected in bulk for spam,
+   phishing or denial-of-service against the channels they name. Publishers SHOULD list
+   role addresses (such as api-support@) rather than personal ones.
+
 6.	Reserved Keywords with Definitions
 
   This list can be found at https://apisjson.org/format/reservedwords, and may be updated from time to time and maintained externally.
@@ -1081,6 +1094,50 @@ Table of Contents
 	3scale networks
 	http://www.3scale.net/
 	email: steve@3scale.net
+
+----NEW IN 0.26
+
+Version 0.26 registers the property types that APIs.json indexes were already using and the
+specification rejected, answers three open questions, and tidies five passages of the text.
+
+ Promoted types, by measured use. Counted across 54,143 APIs.json indexes in the APIs.io
+ catalog and, separately, 347 live indexes that providers host on their own domains. The
+ catalog figure counts organizations; so does the self-hosted one.
+
+ APIsJSON / APIsYAML          107 catalog, 2 self-hosted   a pointer to another APIs.json index
+ DataProcessing            18,022 catalog, 7 self-hosted   a data-processing disclosure
+ UsageTerms                15,655 catalog, 2 self-hosted   machine-readable usage terms
+ Eligibility               13,952 catalog, 4 self-hosted   who may sign up: regions, sectors, age
+ DataLicense               12,113 catalog, 2 self-hosted   the licence on data an API returns
+ AIPreferences              8,689 catalog, 6 self-hosted   preferences for AI training and use
+ DeprecationSchedule          449 catalog, 8 self-hosted   a dated deprecation timeline
+ CookiePolicy                 176 catalog                  the cookie notice
+ Imprint                      109 catalog, 1 self-hosted   the legal notice EU sites publish
+ Sitemap                      106 catalog, 5 self-hosted   sitemap.xml
+ Dataset                       13 catalog, 6 self-hosted   a downloadable dataset, such as a Croissant one
+ LLMsFullTxt                   12 catalog, 7 self-hosted   llms-full.txt
+ OpenRPC                       10 catalog                  an OpenRPC document for a JSON-RPC API
+ gRPC                           4 catalog                  a gRPC service definition or reference
+
+ APIsJSON was never a reserved word, though publishers, catalogs and this project's own
+ tooling use it to point from one index to another.
+
+ Structure:
+
+ * accessModel and deliveryModel are defined (section 3.3): optional objects describing how a
+   consumer gets access and how the APIs are delivered. Nearly every APIs.io catalog index
+   already carries both.
+ * specificationVersion names a 0.x version. A value such as "1.0" is not one.
+ * include.name is Optional; the url identifies the file.
+
+ Text: Expiration and Link Relation use RFC 2119 keywords (MAY, MUST, RECOMMENDED); the empty
+ "Other Formats" section is removed; Security Considerations covers bulk collection of
+ published contact details.
+
+ Not promoted. Hosts, Vendors, CapabilityMap, ToolCrosswalk, IntegrationEdges, SecondaryMarket
+ and OpenCollection are the largest invalid values in the catalog. They are one catalog's
+ internal pointers, written by its own pipeline, and belong in extensions. A secondary-market
+ listing is likewise an extension (x-secondary-market).
 
 ----NEW IN 0.25
 
@@ -1312,7 +1369,7 @@ under 0.21.
 
 Reserved Words for APIs.json / APIS.yaml Specification
 
- * Version 0.25
+ * Version 0.26
 
 Definition Elements:
 
@@ -1491,6 +1548,35 @@ Maintainer Elements:
  * The Person or Organization elements in section 3.3 (FN, email, url, organizationName,
    adr, tel, X-twitter, X-github, photo, vCard), plus extensions.
 
+ Registered in 0.26:
+
+ Discovery & Catalog:
+ * APIsJSON                 [NEW in 0.26]
+ * APIsYAML                 [NEW in 0.26]
+ * Sitemap                  [NEW in 0.26]
+
+ Data, Terms & Preferences:
+ * DataProcessing           [NEW in 0.26]
+ * UsageTerms               [NEW in 0.26]
+ * Eligibility              [NEW in 0.26]
+ * DataLicense              [NEW in 0.26]
+ * AIPreferences            [NEW in 0.26]
+ * Dataset                  [NEW in 0.26]
+
+ Lifecycle:
+ * DeprecationSchedule      [NEW in 0.26]
+
+ Legal:
+ * CookiePolicy             [NEW in 0.26]
+ * Imprint                  [NEW in 0.26]
+
+ Agent & AI Surface:
+ * LLMsFullTxt              [NEW in 0.26]
+
+ Technical Contracts:
+ * OpenRPC                  [NEW in 0.26]
+ * gRPC                     [NEW in 0.26]
+
  Registered in 0.25:
 
  Organisation & Context:
@@ -1633,4 +1719,10 @@ Maintainer Elements:
  and, new in 0.25: LeadershipTeam, ExecutiveTeam, Management (Leadership); News,
  Press (Newsroom); MCP (MCPServer); x402 (X402); A2AAgentCard (AgentCard); LLMSTxt
  (LLMsTxt); ContentSignals (ContentSignal); Changelog (ChangeLog); Privacy Policy
- (PrivacyPolicy); Status (StatusPage)
+ (PrivacyPolicy); Status (StatusPage),
+ and, new in 0.26: llms.txt, LLMs, LLMS, llms, LLMs.txt (LLMsTxt); LLMsFull
+ (LLMsFullTxt); OAuthProtectedResource, OAuthProtectedResourceMetadata
+ (ProtectedResourceMetadata); OAuthAuthorizationServer,
+ OAuthAuthorizationServerMetadata (AuthorizationServerMetadata); Errors
+ (ErrorCodes); SLA (ServiceLevelAgreement); RSS, RSSFeed (BlogRSS); LegalNotice
+ (Imprint); AboutUs (About); Investors (InvestorRelations); APIsJson (APIsJSON)
